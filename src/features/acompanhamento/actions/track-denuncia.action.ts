@@ -1,42 +1,15 @@
-'use server';
+'use server'
 
 import { DenunciaRepository } from '@/repositories/denuncia.repository';
 
-export async function trackDenunciaAction(protocolo: string) {
+const repository = new DenunciaRepository();
+
+export async function buscarDenunciaAction(protocolo: string) {
   try {
-    if (!protocolo || typeof protocolo !== 'string') {
-      return { success: false, error: 'Protocolo inválido.' };
-    }
-
-    const repository = new DenunciaRepository();
-    const data = await repository.buscarPorProtocolo(protocolo.trim());
-
-    if (!data) {
-      return { success: false, error: 'Protocolo não encontrado.' };
-    }
-
-    const historicoFiltrado = data.historico.map(({ id, denunciaId, status, mensagem, criadoEm, criadoPor }) => ({
-      id,
-      denunciaId,
-      status,
-      mensagem,
-      criadoEm,
-      criadoPor,
-    }));
-
-    return {
-      success: true,
-      denuncia: {
-        protocolo: data.denuncia.protocolo,
-        status: data.denuncia.status,
-        criadoEm: data.denuncia.criadoEm,
-        atualizadoEm: data.denuncia.atualizadoEm,
-        tipo: data.denuncia.tipo,
-      },
-      historico: historicoFiltrado,
-    };
+    const denuncia = await repository.buscarPorProtocolo(protocolo);
+    if (!denuncia) return { sucesso: false, erro: 'Protocolo não encontrado.' };
+    return { sucesso: true, denuncia };
   } catch (error) {
-    console.error('[TRACK_DENUNCIA_ACTION_ERROR]', error);
-    return { success: false, error: 'Erro ao buscar o protocolo informado.' };
+    return { sucesso: false, erro: 'Erro ao buscar protocolo.' };
   }
 }

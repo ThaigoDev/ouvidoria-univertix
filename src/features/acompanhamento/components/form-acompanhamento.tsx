@@ -1,100 +1,118 @@
-'use client';
+'use client'
 
 import { useState } from 'react';
-import { trackDenunciaAction } from '../actions/track-denuncia.action';
-import { Search, Calendar, FileText, Clock } from 'lucide-react';
+import { buscarDenunciaAction } from '../../acompanhamento/actions/track-denuncia.action';
+import { Search, Loader2, FileSearch, Clock } from 'lucide-react';
 
 export function FormAcompanhamento() {
   const [protocolo, setProtocolo] = useState('');
+  const [resultado, setResultado] = useState<any>(null);
+  const [erro, setErro] = useState('');
   const [loading, setLoading] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
-  const [resultado, setResultado] = useState<any | null>(null);
 
   const handleBuscar = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!protocolo.trim()) return;
-
     setLoading(true);
-    setErro(null);
+    setErro('');
     setResultado(null);
 
-    const res = await trackDenunciaAction(protocolo);
-    setLoading(false);
-
-    if (res.success) {
-      setResultado(res);
+    const res = await buscarDenunciaAction(protocolo.trim());
+    
+    if (res.sucesso) {
+      setResultado(res.denuncia);
     } else {
-      setErro(res.error || 'Erro inesperado.');
+      setErro(res.erro || 'Nenhum registro encontrado para este protocolo.');
     }
-  };
-
-  const mapStatus = (status: string) => {
-    const badges: Record<string, string> = {
-      RECEBIDA: 'bg-blue-100 text-blue-800',
-      EM_ANALISE: 'bg-amber-100 text-amber-800',
-      EM_INVESTIGACAO: 'bg-purple-100 text-purple-800',
-      AGUARDANDO_INFORMACOES: 'bg-orange-100 text-orange-800',
-      CONCLUIDA: 'bg-emerald-100 text-emerald-800',
-      ARQUIVADA: 'bg-slate-100 text-slate-800',
-    };
-    return badges[status] || 'bg-slate-100 text-slate-800';
+    setLoading(false);
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      <form onSubmit={handleBuscar} className="bg-white p-6 rounded-lg shadow-md border border-slate-200 flex flex-col md:flex-row gap-4 items-end">
-        <div className="flex-1 w-full">
-          <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Informe o Código de Protocolo</label>
-          <input type="text" value={protocolo} onChange={(e) => setProtocolo(e.target.value)} placeholder="Ex: UVX-2026-XXXXXX" className="w-full border border-slate-300 rounded p-2 text-sm uppercase font-mono text-slate-900 bg-white" />
+    <div className="w-full max-w-2xl mx-auto my-12 px-4 animate-fade-in">
+      
+      {/* Box de Busca */}
+      <div className="bg-white p-8 sm:p-10 rounded-3xl shadow-xl border border-slate-200 mb-8 text-center">
+        <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-blue-100">
+          <FileSearch className="w-8 h-8 shrink-0" />
         </div>
-        <button type="submit" disabled={loading} className="w-full md:w-auto bg-blue-900 hover:bg-blue-950 text-white font-bold px-6 py-2 rounded h-9 transition text-sm flex items-center justify-center gap-2">
-          <Search className="w-4 h-4" />
-          {loading ? 'Buscando...' : 'Consultar'}
-        </button>
-      </form>
+        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">Acompanhar Protocolo</h2>
+        <p className="text-slate-500 text-sm sm:text-base font-medium mb-8 max-w-md mx-auto">
+          Digite o código recebido no ato da denúncia para verificar as atualizações da ouvidoria.
+        </p>
 
-      {erro && <div className="bg-red-50 text-red-700 p-4 rounded border border-red-200 text-sm">{erro}</div>}
-
-      {resultado && (
-        <div className="space-y-6 animate-fade-in">
-          <div className="bg-white p-6 rounded-lg shadow-md border border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <span className="block text-xs text-slate-500 font-bold uppercase">Protocolo</span>
-              <span className="font-mono text-lg font-bold text-slate-900">{resultado.denuncia.protocolo}</span>
+        <form onSubmit={handleBuscar} className="flex flex-col sm:flex-row gap-3 w-full max-w-lg mx-auto">
+          <div className="relative flex-1">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <Search className="h-5 w-5 text-slate-400 shrink-0" />
             </div>
-            <div>
-              <span className="block text-xs text-slate-500 font-bold uppercase">Status Atual</span>
-              <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold mt-1 ${mapStatus(resultado.denuncia.status)}`}>
-                {resultado.denuncia.status.replace('_', ' ')}
-              </span>
-            </div>
-            <div>
-              <span className="block text-xs text-slate-500 font-bold uppercase">Última Atualização</span>
-              <span className="text-sm text-slate-900 font-medium">{new Date(resultado.denuncia.atualizadoEm).toLocaleDateString('pt-BR')}</span>
-            </div>
+            <input
+              type="text"
+              placeholder="Ex: UVX-2026-ABCDEF"
+              className="w-full pl-11 pr-4 py-4 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-mono font-bold text-base sm:text-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 shadow-sm"
+              value={protocolo}
+              onChange={(e) => setProtocolo(e.target.value.toUpperCase())}
+              required
+            />
           </div>
+          <button 
+            type="submit" 
+            disabled={loading || !protocolo}
+            className="shrink-0 px-8 py-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-md"
+          >
+            {loading ? <Loader2 className="w-5 h-5 shrink-0 animate-spin" /> : 'Buscar'}
+          </button>
+        </form>
 
-          <div className="bg-white p-6 rounded-lg shadow-md border border-slate-200">
-            <h3 className="text-md font-bold text-slate-900 mb-4 flex items-center gap-2 border-b border-slate-100 pb-2">
-              <Clock className="w-5 h-5 text-blue-900" /> Histórico de Movimentações
-            </h3>
-            <div className="relative border-l-2 border-slate-200 ml-4 space-y-6 py-2">
-              {resultado.historico.map((hist: any) => (
-                <div key={hist.id} className="mb-4 relative pl-6">
-                  <div className="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-blue-900 border border-white" />
-                  <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
-                    <Calendar className="w-3 h-3" />
-                    <span>{new Date(hist.criadoEm).toLocaleString('pt-BR')}</span>
-                    <span className={`px-2 py-0.1 rounded text-[10px] font-bold ${mapStatus(hist.status)}`}>
-                      {hist.status}
-                    </span>
-                  </div>
-                  <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded border border-slate-100 font-medium">
-                    {hist.mensagem}
-                  </p>
-                </div>
-              ))}
+        {erro && (
+          <div className="mt-6 p-4 bg-red-50 text-red-700 border border-red-200 rounded-xl text-sm font-semibold max-w-lg mx-auto">
+            {erro}
+          </div>
+        )}
+      </div>
+
+      {/* Resultados da Busca (Timeline) */}
+      {resultado && (
+        <div className="bg-white p-6 sm:p-10 rounded-3xl shadow-xl border border-slate-200 animate-fade-in">
+          
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-10 pb-6 border-b border-slate-100">
+            <div>
+              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Status do Protocolo</p>
+              <h3 className="text-3xl font-black text-slate-900 font-mono tracking-tight">{resultado.protocolo}</h3>
             </div>
+            <span className="px-4 py-2 bg-slate-100 border border-slate-200 text-slate-800 font-black rounded-xl text-xs uppercase tracking-wider shadow-sm">
+              {resultado.status.replace(/_/g, ' ')}
+            </span>
+          </div>
+          
+          <h4 className="font-bold text-lg text-slate-800 mb-8 flex items-center gap-2">
+            <Clock className="w-5 h-5 text-blue-600 shrink-0" /> Histórico de Tramitação
+          </h4>
+          
+          <div className="relative pl-4 sm:pl-6 space-y-8 before:absolute before:inset-0 before:ml-[23px] sm:before:ml-[31px] before:-translate-x-px before:h-full before:w-[2px] before:bg-slate-200">
+            {resultado.historico.map((hist: any, index: number) => {
+              const isLast = index === resultado.historico.length - 1;
+              return (
+                <div key={index} className="relative flex items-start gap-6 sm:gap-8">
+                  <div className={`absolute left-[-16px] sm:left-[-24px] w-4 h-4 rounded-full border-4 border-white shadow-sm z-10 mt-1.5
+                    ${isLast ? 'bg-blue-600 ring-2 ring-blue-200' : 'bg-slate-300 ring-1 ring-slate-100'}`} 
+                  />
+                  <div className={`flex-1 border rounded-2xl p-5 sm:p-6 transition-all
+                    ${isLast ? 'border-blue-200 bg-blue-50/50 shadow-md' : 'border-slate-100 bg-white shadow-sm'}`}>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                      <span className={`font-bold text-[10px] uppercase tracking-wider px-3 py-1.5 rounded-lg inline-block w-fit
+                        ${isLast ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 border border-slate-200'}`}>
+                        {hist.status.replace(/_/g, ' ')}
+                      </span>
+                      <time className="text-xs font-semibold text-slate-400">
+                        {new Date(hist.criadoEm).toLocaleString('pt-BR')}
+                      </time>
+                    </div>
+                    <p className={`text-sm sm:text-base leading-relaxed ${isLast ? 'text-slate-800 font-medium' : 'text-slate-600'}`}>
+                      {hist.mensagem}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

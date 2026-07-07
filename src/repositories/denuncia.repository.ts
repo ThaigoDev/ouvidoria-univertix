@@ -3,7 +3,6 @@ import { Denuncia, StatusDenuncia } from '@/types';
 import crypto from 'crypto';
 
 export class DenunciaRepository {
-  
   private gerarProtocolo(): string {
     const ano = new Date().getFullYear();
     const bytes = crypto.randomBytes(3).toString('hex').toUpperCase();
@@ -12,7 +11,6 @@ export class DenunciaRepository {
 
   async criar(data: Omit<Denuncia, 'id' | 'protocolo' | 'status' | 'criadoEm' | 'atualizadoEm'>): Promise<string> {
     const protocolo = this.gerarProtocolo();
-
     await prisma.$transaction(async (tx) => {
       const novaDenuncia = await tx.denuncia.create({
         data: {
@@ -30,7 +28,6 @@ export class DenunciaRepository {
           status: 'RECEBIDA',
         },
       });
-
       await tx.historico.create({
         data: {
           denunciaId: novaDenuncia.id,
@@ -40,8 +37,20 @@ export class DenunciaRepository {
         },
       });
     });
-
     return protocolo;
+  }
+
+  // 👇 ESTA É A FUNÇÃO QUE ESTAVA FALTANDO 👇
+  async listarTodas(): Promise<any[]> {
+    const denuncias = await prisma.denuncia.findMany({
+      orderBy: { criadoEm: 'desc' }, // Traz as mais recentes primeiro
+    });
+    
+    return denuncias.map((d) => ({
+      ...d,
+      criadoEm: d.criadoEm.toISOString(),
+      atualizadoEm: d.atualizadoEm.toISOString(),
+    }));
   }
 
   async buscarPorProtocolo(protocolo: string): Promise<any | null> {
@@ -53,9 +62,7 @@ export class DenunciaRepository {
         },
       },
     });
-
     if (!denunciaRecord) return null;
-
     return {
       ...denunciaRecord,
       criadoEm: denunciaRecord.criadoEm.toISOString(),
@@ -76,9 +83,7 @@ export class DenunciaRepository {
         },
       },
     });
-
     if (!denunciaRecord) return null;
-
     return {
       ...denunciaRecord,
       criadoEm: denunciaRecord.criadoEm.toISOString(),
@@ -90,25 +95,12 @@ export class DenunciaRepository {
     };
   }
 
-  async listarTodas(): Promise<any[]> {
-    const records = await prisma.denuncia.findMany({
-      orderBy: { criadoEm: 'desc' },
-    });
-
-    return records.map((record) => ({
-      ...record,
-      criadoEm: record.criadoEm.toISOString(),
-      atualizadoEm: record.atualizadoEm.toISOString(),
-    }));
-  }
-
   async atualizarStatus(id: string, novoStatus: StatusDenuncia, mensagemPublica: string, observacaoInterna?: string, autor: string = 'ADMIN'): Promise<void> {
     await prisma.$transaction(async (tx) => {
       await tx.denuncia.update({
         where: { id },
         data: { status: novoStatus },
       });
-
       await tx.historico.create({
         data: {
           denunciaId: id,

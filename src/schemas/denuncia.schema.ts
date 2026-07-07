@@ -35,4 +35,5 @@ export const denunciaSchema = z.object({
   }
 });
 
+// É ESTA LINHA QUE GERA O TIPO DENUNCIAINPUT
 export type DenunciaInput = z.infer<typeof denunciaSchema>;

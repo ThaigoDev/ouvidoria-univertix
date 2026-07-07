@@ -1,3 +1,4 @@
+// src/lib/auth.ts
 const COOKIE_NAME = 'admin_session';
 const SESSION_DURATION_SECONDS = 60 * 60 * 8; // 8 horas
 
@@ -27,10 +28,12 @@ async function hmacSign(payload: string): Promise<string> {
 
 function toBase64Url(input: string): string {
   const base64 = btoa(unescape(encodeURIComponent(input)));
+  // Correção da Regex aqui
   return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 function fromBase64Url(input: string): string {
+  // Correção da Regex aqui
   const base64 = input.replace(/-/g, '+').replace(/_/g, '/');
   const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
   return decodeURIComponent(escape(atob(padded)));
@@ -38,6 +41,7 @@ function fromBase64Url(input: string): string {
 
 export async function createSessionToken(username: string): Promise<string> {
   const expires = Date.now() + SESSION_DURATION_SECONDS * 1000;
+  // Correção das template strings
   const payload = `${username}.${expires}`;
   const signature = await hmacSign(payload);
   return toBase64Url(`${payload}.${signature}`);
@@ -52,6 +56,7 @@ export async function verifySessionToken(token: string | undefined | null): Prom
     const [username, expiresStr, signature] = parts;
     const payload = `${username}.${expiresStr}`;
     const expectedSignature = await hmacSign(payload);
+    
     if (signature !== expectedSignature) return false;
     if (Date.now() > Number(expiresStr)) return false;
     return true;
