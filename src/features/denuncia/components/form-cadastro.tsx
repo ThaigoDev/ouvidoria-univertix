@@ -1,9 +1,31 @@
 'use client'
 
 import { useState } from 'react';
+import './form-cadastro.css'; // Importando o CSS
 import { createDenunciaAction } from '@/features/denuncia/actions/create-denuncia.action';
 import { TipoDenuncia } from '@/types';
-import { ShieldCheck, UserX, UserCheck, AlertCircle, CheckCircle2, Loader2, Info } from 'lucide-react';
+import {
+  ShieldCheck,
+  UserX,
+  UserCheck,
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  Lock,
+  EyeOff,
+  Info
+} from 'lucide-react';
+
+const TIPOS_OCORRENCIA = [
+  { value: 'ASSEDIO', label: 'Assédio Moral ou Sexual' },
+  { value: 'FRAUDE', label: 'Fraude' },
+  { value: 'CORRUPCAO', label: 'Corrupção' },
+  { value: 'DISCRIMINACAO', label: 'Discriminação' },
+  { value: 'INFRAESTRUTURA', label: 'Infraestrutura' },
+  { value: 'OUTROS', label: 'Outros Assuntos' },
+];
+
+const DESCRICAO_MAX = 2000;
 
 export function FormCadastro() {
   const [isAnonimo, setIsAnonimo] = useState(true);
@@ -11,6 +33,7 @@ export function FormCadastro() {
   const [sucesso, setSucesso] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [termosAceitos, setTermosAceitos] = useState(false);
+  const [descricao, setDescricao] = useState('');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -24,7 +47,7 @@ export function FormCadastro() {
     }
 
     const formData = new FormData(e.currentTarget);
-    
+
     const data = {
       anonima: isAnonimo,
       nome: isAnonimo ? undefined : (formData.get('nome') as string),
@@ -35,7 +58,7 @@ export function FormCadastro() {
       dataOcorrido: formData.get('dataOcorrido') as string,
       pessoasEnvolvidas: formData.get('pessoasEnvolvidas') as string,
       descricao: formData.get('descricao') as string,
-      anexos: [], 
+      anexos: [],
       termosAceitos: true as const,
     };
 
@@ -45,7 +68,7 @@ export function FormCadastro() {
         setSucesso(res.protocolo as string);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        setErro(res.erro as string || 'Ocorreu um erro ao processar sua denúncia.');
+        setErro((res.erro as string) || 'Ocorreu um erro ao processar sua denúncia.');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } catch (err) {
@@ -55,207 +78,279 @@ export function FormCadastro() {
     }
   };
 
+  // Visão de Sucesso
   if (sucesso) {
     return (
-      <div className="w-full max-w-2xl mx-auto mt-12 px-4 animate-fade-in">
-        <div className="bg-white p-8 sm:p-12 rounded-3xl shadow-xl border border-slate-200 text-center">
-          <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6 border border-green-100">
-            <CheckCircle2 className="w-10 h-10 text-green-600 shrink-0" />
-          </div>
-          <h2 className="text-3xl font-black text-slate-900 mb-4 tracking-tight">Manifestação Registrada!</h2>
-          <p className="text-slate-600 text-base mb-8 max-w-md mx-auto">
-            Sua denúncia foi enviada com sucesso. Garantimos o total sigilo das suas informações.
-          </p>
+      <div className="ouvidoria-wrapper wrapper-sm">
+        <div className="card success-container">
+          <div className="success-line"></div>
           
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-8 mb-8 max-w-sm mx-auto shadow-inner">
-            <span className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
-              Seu Código de Protocolo
-            </span>
-            <span className="text-3xl sm:text-4xl font-mono font-black text-blue-600 tracking-wider break-all selection:bg-blue-100">
-              {sucesso}
+          <div className="success-icon-wrap">
+            <CheckCircle2 size={32} className="success-icon" />
+          </div>
+          
+          <h2 className="success-title">Manifestação Registrada</h2>
+          <p className="success-desc">
+            Sua denúncia foi enviada com sucesso e já está em nossa base segura. 
+            Utilize o código abaixo para consultar o andamento.
+          </p>
+
+          <div className="protocol-box">
+            <span className="protocol-label">Número do Protocolo</span>
+            <span className="protocol-code">{sucesso}</span>
+          </div>
+
+          <div className="protocol-warning">
+            <Info size={20} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <span>
+              Guarde este código em um local seguro. Por motivos de segurança e anonimato, 
+              ele não poderá ser recuperado se for perdido.
             </span>
           </div>
 
-          <p className="text-sm text-slate-500 mb-8 font-medium">
-            Guarde este número. Você precisará dele para acompanhar o andamento.
-          </p>
-
-          <button 
+          <button
             onClick={() => {
               setSucesso(null);
               setIsAnonimo(true);
               setTermosAceitos(false);
-            }} 
-            className="w-full sm:w-auto px-8 py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition-all shadow-md"
+              setDescricao('');
+            }}
+            className="btn-secondary"
           >
-            Fazer Nova Denúncia
+            Registrar nova manifestação
           </button>
         </div>
       </div>
     );
   }
 
+  // Visão do Formulário
   return (
-    <div className="w-full max-w-3xl mx-auto my-8 px-4 sm:px-6 animate-fade-in">
-      <div className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col">
-        
-        {/* Header do Form */}
-        <div className="bg-slate-50 border-b border-slate-200 px-6 py-8 sm:px-10 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-          <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-200 shrink-0">
-            <ShieldCheck className="w-7 h-7 text-blue-600 shrink-0" />
-          </div>
+    <div className="ouvidoria-wrapper">
+      
+      {/* Cabeçalho */}
+      <div className="header">
+        <div className="header-top">
           <div>
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight">Nova Manifestação</h2>
-            <p className="text-slate-500 text-sm font-medium mt-1">
-              Preencha o formulário abaixo. Tudo o que for enviado é criptografado e seguro.
+            <div className="header-tag">
+              <ShieldCheck size={20} />
+              Canal de Ouvidoria
+            </div>
+            <h1 className="header-title">Nova Manifestação</h1>
+            <p className="header-subtitle">
+              Ambiente seguro e sigiloso para relatos. Suas informações são protegidas de ponta a ponta.
             </p>
           </div>
+          <div className="trust-badges">
+            <div className="badge">
+              <Lock size={14} className="badge-icon" /> Criptografia 256-bit
+            </div>
+            <div className="badge">
+              <EyeOff size={14} className="badge-icon" /> Sigilo Absoluto
+            </div>
+          </div>
         </div>
+      </div>
 
-        <div className="p-6 sm:p-10">
+      {/* Formulário */}
+      <div className="card">
+        <form onSubmit={handleSubmit}>
+          
+          {/* Mensagem de Erro */}
           {erro && (
-            <div className="mb-8 flex items-start gap-3 bg-red-50 text-red-800 p-5 rounded-2xl border border-red-200">
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
-              <p className="font-semibold text-sm">{erro}</p>
+            <div className="alert-error">
+              <AlertCircle size={20} className="alert-icon" />
+              <span>{erro}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-10">
-            
-            {/* Bloco 1: Identificação */}
-            <div className="space-y-5">
-              <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                <span className="bg-blue-100 text-blue-700 w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold shrink-0">1</span>
-                <h3 className="text-lg font-bold text-slate-800">Como deseja se manifestar?</h3>
-              </div>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className={`relative flex flex-col p-5 rounded-2xl border-2 cursor-pointer transition-all ${
-                  isAnonimo ? 'border-blue-600 bg-blue-50/50 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'
-                }`}>
-                  <input type="radio" name="tipo_identificacao" className="sr-only" checked={isAnonimo} onChange={() => setIsAnonimo(true)} />
-                  <div className="flex items-center gap-3 mb-2">
-                    <UserX className={`w-6 h-6 shrink-0 ${isAnonimo ? 'text-blue-600' : 'text-slate-400'}`} />
-                    <span className={`text-base font-bold ${isAnonimo ? 'text-blue-900' : 'text-slate-700'}`}>Quero ser Anônimo</span>
-                  </div>
-                  <p className="text-sm font-medium text-slate-500 ml-9">Nenhum dado pessoal será solicitado ou armazenado.</p>
-                </label>
+          {/* Seção 1: Identificação */}
+          <section className="form-section section-bg-alt">
+            <div className="section-header">
+              <h2 className="section-title">1. Tipo de Identificação</h2>
+              <p className="section-subtitle">Escolha como deseja se apresentar nesta manifestação.</p>
+            </div>
 
-                <label className={`relative flex flex-col p-5 rounded-2xl border-2 cursor-pointer transition-all ${
-                  !isAnonimo ? 'border-blue-600 bg-blue-50/50 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'
-                }`}>
-                  <input type="radio" name="tipo_identificacao" className="sr-only" checked={!isAnonimo} onChange={() => setIsAnonimo(false)} />
-                  <div className="flex items-center gap-3 mb-2">
-                    <UserCheck className={`w-6 h-6 shrink-0 ${!isAnonimo ? 'text-blue-600' : 'text-slate-400'}`} />
-                    <span className={`text-base font-bold ${!isAnonimo ? 'text-blue-900' : 'text-slate-700'}`}>Quero me Identificar</span>
+            <div className="identity-grid">
+              <div 
+                className={`identity-card ${isAnonimo ? 'active' : ''}`}
+                onClick={() => setIsAnonimo(true)}
+              >
+                <div className="identity-header">
+                  <div className="identity-icon-wrap">
+                    <UserX size={20} />
                   </div>
-                  <p className="text-sm font-medium text-slate-500 ml-9">Seus dados serão mantidos em absoluto sigilo.</p>
-                </label>
+                  {isAnonimo && <CheckCircle2 size={20} className="check-icon" />}
+                </div>
+                <h3 className="identity-title">Relato Anônimo</h3>
+                <p className="identity-desc">
+                  Nenhum dado pessoal será armazenado. O acompanhamento é feito exclusivamente via protocolo.
+                </p>
+              </div>
+
+              <div 
+                className={`identity-card ${!isAnonimo ? 'active' : ''}`}
+                onClick={() => setIsAnonimo(false)}
+              >
+                <div className="identity-header">
+                  <div className="identity-icon-wrap">
+                    <UserCheck size={20} />
+                  </div>
+                  {!isAnonimo && <CheckCircle2 size={20} className="check-icon" />}
+                </div>
+                <h3 className="identity-title">Relato Identificado</h3>
+                <p className="identity-desc">
+                  Seus dados serão solicitados, porém mantidos em absoluto sigilo pela equipe da ouvidoria.
+                </p>
               </div>
             </div>
 
-            {/* Bloco Condicional: Dados Pessoais */}
+            {/* Campos caso escolha se identificar */}
             {!isAnonimo && (
-              <div className="bg-slate-50 p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-6">
-                <div className="flex items-center gap-2 text-slate-700">
-                  <Info className="w-5 h-5 shrink-0 text-blue-600" />
-                  <h3 className="text-sm font-bold uppercase tracking-wider">Seus Dados</h3>
+              <div className="form-grid-2" style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid var(--border-color)' }}>
+                <div className="form-group form-grid-full">
+                  <label htmlFor="nome" className="form-label">Nome Completo <span className="required-mark">*</span></label>
+                  <input 
+                    id="nome" 
+                    name="nome" 
+                    type="text" 
+                    required={!isAnonimo} 
+                    placeholder="Ex: João da Silva" 
+                    className="form-control"
+                  />
                 </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div className="md:col-span-2 space-y-2">
-                    <label className="text-sm font-bold text-slate-700">Nome Completo <span className="text-red-500">*</span></label>
-                    <input name="nome" type="text" required={!isAnonimo} placeholder="Digite seu nome completo" className="w-full px-4 py-3.5 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all placeholder:text-slate-400" />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold text-slate-700">E-mail <span className="text-red-500">*</span></label>
-                    <input name="email" type="email" required={!isAnonimo} placeholder="seu@email.com" className="w-full px-4 py-3.5 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all placeholder:text-slate-400" />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold text-slate-700">Telefone / WhatsApp</label>
-                    <input name="telefone" type="tel" placeholder="(00) 00000-0000" className="w-full px-4 py-3.5 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all placeholder:text-slate-400" />
-                  </div>
+                <div className="form-group">
+                  <label htmlFor="email" className="form-label">E-mail <span className="required-mark">*</span></label>
+                  <input 
+                    id="email" 
+                    name="email" 
+                    type="email" 
+                    required={!isAnonimo} 
+                    placeholder="joao@exemplo.com" 
+                    className="form-control"
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="telefone" className="form-label">Telefone / WhatsApp</label>
+                  <input 
+                    id="telefone" 
+                    name="telefone" 
+                    type="tel" 
+                    placeholder="(00) 00000-0000" 
+                    className="form-control"
+                  />
                 </div>
               </div>
             )}
+          </section>
 
-            {/* Bloco 2: Detalhes */}
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                <span className="bg-blue-100 text-blue-700 w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold shrink-0">2</span>
-                <h3 className="text-lg font-bold text-slate-800">Detalhes da Ocorrência</h3>
+          {/* Seção 2: Detalhes da Ocorrência */}
+          <section className="form-section">
+            <div className="section-header">
+              <h2 className="section-title">2. Detalhes da Ocorrência</h2>
+              <p className="section-subtitle">Forneça o máximo de informações para facilitar a apuração.</p>
+            </div>
+
+            <div className="form-grid-2">
+              <div className="form-group">
+                <label htmlFor="tipo" className="form-label">Classificação do Assunto <span className="required-mark">*</span></label>
+                <select id="tipo" name="tipo" required defaultValue="" className="form-control">
+                  <option value="" disabled>Selecione uma categoria...</option>
+                  {TIPOS_OCORRENCIA.map((t) => (
+                    <option key={t.value} value={t.value}>{t.label}</option>
+                  ))}
+                </select>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-slate-700">Tipo de Ocorrência <span className="text-red-500">*</span></label>
-                  <select name="tipo" required className="w-full px-4 py-3.5 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all cursor-pointer">
-                    <option value="">Selecione uma opção...</option>
-                    <option value="ASSEDIO">Assédio Moral ou Sexual</option>
-                    <option value="FRAUDE">Fraude</option>
-                    <option value="CORRUPCAO">Corrupção</option>
-                    <option value="DISCRIMINACAO">Discriminação</option>
-                    <option value="INFRAESTRUTURA">Infraestrutura</option>
-                    <option value="OUTROS">Outros Assuntos</option>
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-slate-700">Data do Fato <span className="text-red-500">*</span></label>
-                  <input name="dataOcorrido" type="date" required className="w-full px-4 py-3.5 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all" />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-slate-700">Local Exato <span className="text-red-500">*</span></label>
-                <input name="local" type="text" placeholder="Ex: Prédio X, Sala Y..." required className="w-full px-4 py-3.5 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all placeholder:text-slate-400" />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-slate-700">Envolvidos / Testemunhas <span className="text-slate-400 font-normal">(Opcional)</span></label>
-                <input name="pessoasEnvolvidas" type="text" placeholder="Cite nomes ou cargos se houver..." className="w-full px-4 py-3.5 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all placeholder:text-slate-400" />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-slate-700">Relato Detalhado <span className="text-red-500">*</span></label>
-                <textarea 
-                  name="descricao" 
-                  required 
-                  rows={5}
-                  placeholder="Descreva com o máximo de detalhes o que aconteceu..." 
-                  className="w-full px-4 py-4 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all placeholder:text-slate-400 resize-y"
-                ></textarea>
-              </div>
-            </div>
-
-            {/* Termos e Submit */}
-            <div className="pt-6">
-              <label className="flex items-start gap-3 cursor-pointer bg-slate-50 p-5 rounded-2xl border border-slate-200 hover:border-slate-300 transition-colors">
+              <div className="form-group">
+                <label htmlFor="dataOcorrido" className="form-label">Data do Fato (Aproximada) <span className="required-mark">*</span></label>
                 <input 
-                  type="checkbox" 
-                  checked={termosAceitos}
-                  onChange={(e) => setTermosAceitos(e.target.checked)}
-                  className="w-5 h-5 mt-0.5 shrink-0 text-blue-600 border-slate-300 rounded focus:ring-blue-500 cursor-pointer"
+                  id="dataOcorrido" 
+                  name="dataOcorrido" 
+                  type="date" 
+                  required 
+                  max={new Date().toISOString().split('T')[0]} 
+                  className="form-control"
                 />
-                <div className="flex flex-col text-sm text-slate-700">
-                  <span className="font-bold text-slate-900">Declaração de Veracidade</span>
-                  <span className="mt-0.5">Confirmo que o relato acima é verdadeiro, feito de boa-fé e estou ciente das normas da instituição.</span>
-                </div>
-              </label>
+              </div>
 
-              <div className="mt-8 flex justify-end">
-                <button 
-                  type="submit" 
-                  disabled={loading}
-                  className="w-full sm:w-auto px-10 py-4 bg-blue-600 hover:bg-blue-700 text-white text-base font-bold rounded-xl shadow-md transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                >
-                  {loading && <Loader2 className="w-5 h-5 shrink-0 animate-spin" />}
-                  {loading ? 'Enviando Manifestação...' : 'Concluir e Enviar'}
-                </button>
+              <div className="form-group">
+                <label htmlFor="local" className="form-label">Local Específico <span className="required-mark">*</span></label>
+                <input 
+                  id="local" 
+                  name="local" 
+                  type="text"
+                  required 
+                  placeholder="Ex: Refeitório, Almoxarifado..." 
+                  className="form-control"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="pessoasEnvolvidas" className="form-label">Envolvidos e/ou Testemunhas</label>
+                <input 
+                  id="pessoasEnvolvidas" 
+                  name="pessoasEnvolvidas" 
+                  type="text"
+                  placeholder="Cargos, setores ou nomes..." 
+                  className="form-control"
+                />
+              </div>
+
+              <div className="form-group form-grid-full">
+                <div className="form-label-header">
+                  <label htmlFor="descricao" className="form-label" style={{ marginBottom: 0 }}>
+                    Relato Detalhado <span className="required-mark">*</span>
+                  </label>
+                  <span className={`char-count ${descricao.length > DESCRICAO_MAX - 50 ? 'limit-reached' : ''}`}>
+                    {descricao.length} / {DESCRICAO_MAX}
+                  </span>
+                </div>
+                <textarea
+                  id="descricao"
+                  name="descricao"
+                  required
+                  maxLength={DESCRICAO_MAX}
+                  value={descricao}
+                  onChange={(e) => setDescricao(e.target.value)}
+                  placeholder="Descreva o que aconteceu, quando, onde, quem participou e outros detalhes relevantes..."
+                  className="form-control"
+                />
               </div>
             </div>
+          </section>
 
-          </form>
-        </div>
+          {/* Seção 3: Termos e Envio */}
+          <section className="form-section footer-section">
+            <label className="terms-label">
+              <input
+                type="checkbox"
+                checked={termosAceitos}
+                onChange={(e) => setTermosAceitos(e.target.checked)}
+                className="checkbox-custom"
+              />
+              <div className="terms-text-wrap">
+                <span className="terms-title">Declaração de Boa-Fé e Veracidade</span>
+                <span className="terms-desc">
+                  Confirmo que as informações prestadas são verdadeiras e estou ciente de que falsas acusações 
+                  constituem infração às normas internas da instituição.
+                </span>
+              </div>
+            </label>
+
+            <div className="action-row">
+              <p className="action-disclaimer">
+                Ao clicar em enviar, você concorda com o envio seguro e criptografado destas informações para a equipe de ética.
+              </p>
+              
+              <button type="submit" disabled={loading} className="btn-submit">
+                {loading && <Loader2 size={16} className="spinner" />}
+                {loading ? 'Registrando...' : 'Finalizar Manifestação'}
+              </button>
+            </div>
+          </section>
+
+        </form>
       </div>
     </div>
   );

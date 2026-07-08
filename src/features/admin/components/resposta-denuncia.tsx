@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { updateDenunciaStatusAction } from '../actions/admin.actions';
 import { useRouter } from 'next/navigation';
-import { Clock, Send, ShieldAlert, Loader2, CheckCircle2, FileText } from 'lucide-react';
+import { Clock, Send, ShieldAlert, Loader2, CheckCircle2 } from 'lucide-react';
 import { StatusDenuncia } from '@/types'; 
 
 const STATUS_OPTIONS = [
@@ -49,143 +49,139 @@ export function RespostaDenuncia({ denuncia }: { denuncia: any }) {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-fade-in">
+    <div className="resposta-grid">
       
       {/* LADO ESQUERDO: Dados da Denúncia */}
-      <div className="lg:col-span-8 space-y-6">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
         
-        {/* Card: Informações */}
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="bg-slate-50 border-b border-slate-200 px-6 sm:px-8 py-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="card">
+          <div style={{ padding: '24px', borderBottom: '1px solid var(--slate-200)', background: 'var(--slate-50)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
             <div>
-              <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Protocolo</p>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 font-mono">{denuncia.protocolo}</h1>
+              <p className="form-label">Protocolo</p>
+              <h1 className="title-lg font-mono">{denuncia.protocolo}</h1>
             </div>
-            <span className="px-4 py-2 bg-white border border-slate-300 text-slate-800 font-bold rounded-xl text-xs uppercase tracking-wider shadow-sm">
+            <span className="badge badge-slate" style={{ background: '#fff', fontSize: '0.875rem' }}>
               {denuncia.status.replace(/_/g, ' ')}
             </span>
           </div>
 
-          <div className="p-6 sm:p-8 space-y-8">
-            {/* Bloco de Dados - Usando Grid para não sobrepor */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              <div className="space-y-1">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Tipo da Ocorrência</span>
-                <p className="text-base font-bold text-slate-800">{denuncia.tipo}</p>
+          <div style={{ padding: '32px' }}>
+            <div className="details-grid">
+              <div>
+                <span className="form-label">Tipo da Ocorrência</span>
+                <p className="font-bold">{denuncia.tipo}</p>
               </div>
-              <div className="space-y-1">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Data do Registro</span>
-                <p className="text-base font-bold text-slate-800">{new Date(denuncia.criadoEm).toLocaleDateString('pt-BR')}</p>
+              <div>
+                <span className="form-label">Data do Registro</span>
+                <p className="font-bold">{new Date(denuncia.criadoEm).toLocaleDateString('pt-BR')}</p>
               </div>
-              <div className="space-y-1">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Local Informado</span>
-                <p className="text-base font-bold text-slate-800">{denuncia.local}</p>
+              <div>
+                <span className="form-label">Local Informado</span>
+                <p className="font-bold">{denuncia.local}</p>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Relato da Denúncia</span>
-              <div className="text-sm sm:text-base text-slate-700 bg-slate-50 rounded-2xl p-6 border border-slate-200 whitespace-pre-wrap leading-relaxed font-medium">
+            <div className="form-group">
+              <span className="form-label">Relato da Denúncia</span>
+              <div className="details-box" style={{ whiteSpace: 'pre-wrap', marginBottom: 0 }}>
                 {denuncia.descricao}
               </div>
             </div>
 
-            {/* Sigilo */}
-            <div className="border border-slate-200 rounded-2xl p-6 bg-white shadow-sm">
-              <h3 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2 uppercase tracking-wide">
-                <ShieldAlert className="w-5 h-5 text-blue-600 shrink-0" /> Dados do Denunciante (Sigiloso)
+            <div className="details-box" style={{ background: '#fff', marginTop: '32px' }}>
+              <h3 className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', color: 'var(--slate-900)' }}>
+                <ShieldAlert size={18} color="var(--blue-600)" /> Dados do Denunciante (Sigiloso)
               </h3>
               {denuncia.anonima ? (
-                <p className="text-sm font-medium text-slate-500 italic bg-slate-50 p-4 rounded-xl">Manifestação registrada de forma anônima. Não há dados de contato disponíveis.</p>
+                <p className="text-muted text-sm font-bold" style={{ fontStyle: 'italic', background: 'var(--slate-50)', padding: '16px', borderRadius: '8px' }}>
+                  Manifestação registrada de forma anônima. Não há dados de contato disponíveis.
+                </p>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
-                  <div className="space-y-0.5"><span className="text-xs font-bold text-slate-400 block">NOME</span><span className="text-sm font-bold text-slate-800 truncate block" title={denuncia.nome}>{denuncia.nome}</span></div>
-                  <div className="space-y-0.5"><span className="text-xs font-bold text-slate-400 block">E-MAIL</span><span className="text-sm font-bold text-slate-800 truncate block" title={denuncia.email}>{denuncia.email}</span></div>
-                  <div className="space-y-0.5"><span className="text-xs font-bold text-slate-400 block">TELEFONE</span><span className="text-sm font-bold text-slate-800">{denuncia.telefone || '-'}</span></div>
+                <div className="details-grid" style={{ background: 'var(--slate-50)', padding: '16px', borderRadius: '8px', marginBottom: 0 }}>
+                  <div><span className="form-label">NOME</span><span className="font-bold text-sm">{denuncia.nome}</span></div>
+                  <div><span className="form-label">E-MAIL</span><span className="font-bold text-sm">{denuncia.email}</span></div>
+                  <div><span className="form-label">TELEFONE</span><span className="font-bold text-sm">{denuncia.telefone || '-'}</span></div>
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        {/* Card: Histórico Admin */}
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
-          <h2 className="text-base font-black text-slate-800 mb-8 flex items-center gap-2 border-b border-slate-100 pb-4">
-            <Clock className="w-5 h-5 text-blue-600 shrink-0" /> Histórico de Ações
+        <div className="card" style={{ padding: '32px' }}>
+          <h2 className="title-md" style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid var(--slate-100)', paddingBottom: '16px', marginBottom: '16px' }}>
+            <Clock size={20} color="var(--blue-600)" /> Histórico de Ações
           </h2>
           
           {denuncia.historico && denuncia.historico.length > 0 ? (
-            <div className="relative pl-6 space-y-8 before:absolute before:inset-0 before:ml-[27px] before:-translate-x-px before:h-full before:w-[2px] before:bg-slate-200">
+            <div className="timeline">
               {denuncia.historico.map((h: any, index: number) => {
                 const isLast = index === denuncia.historico.length - 1;
                 return (
-                  <div key={h.id} className="relative flex items-start gap-5">
-                    <div className={`absolute left-[-16px] w-4 h-4 rounded-full border-4 border-white shadow-sm z-10 mt-1
-                      ${isLast ? 'bg-blue-600 ring-2 ring-blue-100' : 'bg-slate-300 ring-1 ring-slate-100'}`} 
-                    />
-                    <div className="flex-1 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                  <div key={h.id} className={`timeline-item ${isLast ? 'active' : ''}`}>
+                    <div className="timeline-marker"></div>
+                    <div className="timeline-content">
+                      <div className="timeline-header">
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                          <span className={`badge ${isLast ? 'badge-blue' : 'badge-slate'}`}>
                             {h.status.replace(/_/g, ' ')}
                           </span>
-                          <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">POR: {h.criadoPor}</span>
+                          <span className="badge badge-slate" style={{ background: 'var(--slate-50)' }}>POR: {h.criadoPor}</span>
                         </div>
-                        <time className="text-xs font-semibold text-slate-400">
+                        <time className="text-xs font-bold text-muted">
                           {new Date(h.criadoEm).toLocaleString('pt-BR')}
                         </time>
                       </div>
                       
-                      <div className="space-y-4">
-                        <div>
-                          <span className="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Resposta Pública:</span>
-                          <p className="text-sm text-slate-800 font-medium leading-relaxed">{h.mensagem}</p>
-                        </div>
-                        
-                        {h.observacaoInterna && (
-                          <div className="bg-amber-50/50 border border-amber-200 rounded-xl p-4">
-                            <span className="font-bold text-[10px] text-amber-700 uppercase tracking-widest block mb-1">Nota Interna (Admin):</span>
-                            <p className="text-sm text-amber-900 font-medium">{h.observacaoInterna}</p>
-                          </div>
-                        )}
+                      <div style={{ marginTop: '16px' }}>
+                        <span className="form-label">Resposta Pública:</span>
+                        <p className="text-sm font-bold mt-1">{h.mensagem}</p>
                       </div>
+                      
+                      {h.observacaoInterna && (
+                        <div style={{ marginTop: '16px', background: 'var(--amber-50)', border: '1px solid var(--amber-200)', padding: '16px', borderRadius: '8px' }}>
+                          <span className="form-label" style={{ color: 'var(--amber-700)' }}>Nota Interna (Admin):</span>
+                          <p className="text-sm font-bold mt-1" style={{ color: 'var(--amber-900)' }}>{h.observacaoInterna}</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
               })}
             </div>
           ) : (
-            <p className="text-sm font-medium text-slate-500 italic">Nenhuma ação registrada.</p>
+            <p className="text-muted text-sm font-bold" style={{ fontStyle: 'italic' }}>Nenhuma ação registrada.</p>
           )}
         </div>
       </div>
 
-      {/* LADO DIREITO: Ação (Sticky para rolar com a tela) */}
-      <div className="lg:col-span-4 sticky top-24">
-        <div className="bg-slate-900 rounded-3xl shadow-xl border border-slate-800 p-6 sm:p-8 text-white">
-          <h2 className="text-lg font-black mb-6 flex items-center gap-3 border-b border-slate-700/50 pb-5">
-            <Send className="w-5 h-5 text-blue-400 shrink-0" /> Responder Protocolo
+      {/* LADO DIREITO: Formulário de Ação */}
+      <div className="sticky-sidebar">
+        <div className="card card-shadow-lg" style={{ background: 'var(--slate-900)', color: '#fff', padding: '32px' }}>
+          <h2 className="title-md" style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid var(--slate-800)', paddingBottom: '20px', marginBottom: '24px' }}>
+            <Send size={20} color="var(--blue-500)" /> Responder Protocolo
           </h2>
 
           {sucesso && (
-            <div className="bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-sm font-bold rounded-xl p-4 mb-6 flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 shrink-0" />
-              <p>Status e resposta atualizados com sucesso!</p>
+            <div className="alert alert-success" style={{ background: 'rgba(16, 185, 129, 0.1)', borderColor: 'rgba(16, 185, 129, 0.2)', color: 'var(--emerald-500)' }}>
+              <CheckCircle2 size={20} />
+              <span>Status e resposta atualizados com sucesso!</span>
             </div>
           )}
+          
           {erro && (
-            <div className="bg-red-500/20 border border-red-500/30 text-red-300 text-sm font-bold rounded-xl p-4 mb-6">
-              {erro}
+            <div className="alert alert-error" style={{ background: 'rgba(239, 68, 68, 0.1)', borderColor: 'rgba(239, 68, 68, 0.2)', color: 'var(--red-500)' }}>
+              <span>{erro}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-400">Modificar Status</label>
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div className="form-group">
+              <label className="form-label" style={{ color: 'var(--slate-400)' }}>Modificar Status</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as StatusDenuncia)}
-                className="w-full border border-slate-700 rounded-xl px-4 py-3.5 text-sm bg-slate-800 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all cursor-pointer font-semibold appearance-none"
+                className="form-control form-control-dark"
+                style={{ appearance: 'none' }}
               >
                 {STATUS_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -193,36 +189,34 @@ export function RespostaDenuncia({ denuncia }: { denuncia: any }) {
               </select>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-400">Resposta Pública <span className="text-red-400">*</span></label>
+            <div className="form-group">
+              <label className="form-label" style={{ color: 'var(--slate-400)' }}>Resposta Pública <span style={{ color: 'var(--red-500)' }}>*</span></label>
               <textarea
                 required
                 rows={4}
                 value={mensagem}
                 onChange={(e) => setMensagem(e.target.value)}
                 placeholder="Resposta que o denunciante lerá..."
-                className="w-full border border-slate-700 rounded-xl p-4 text-sm bg-slate-800 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all resize-none font-medium placeholder:text-slate-500"
+                className="form-control form-control-dark"
+                style={{ resize: 'none' }}
               />
             </div>
 
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-widest text-amber-500/80">Nota Interna (Opcional)</label>
+            <div className="form-group">
+              <label className="form-label" style={{ color: 'var(--amber-500)' }}>Nota Interna (Opcional)</label>
               <textarea
                 rows={3}
                 value={observacao}
                 onChange={(e) => setObservacao(e.target.value)}
                 placeholder="Anotações para a equipe de ética..."
-                className="w-full border border-slate-700 rounded-xl p-4 text-sm bg-slate-800/50 text-white focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none transition-all resize-none font-medium placeholder:text-slate-600"
+                className="form-control form-control-dark"
+                style={{ resize: 'none', background: 'rgba(15, 23, 42, 0.5)' }}
               />
             </div>
 
-            <div className="pt-4 border-t border-slate-800">
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed active:scale-95 shadow-lg"
-              >
-                {loading ? <Loader2 className="w-5 h-5 shrink-0 animate-spin" /> : <Send className="w-5 h-5 shrink-0" />}
+            <div style={{ paddingTop: '16px', borderTop: '1px solid var(--slate-800)' }}>
+              <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: '16px' }}>
+                {loading ? <Loader2 size={20} className="animate-spin" /> : <Send size={20} />}
                 {loading ? 'Salvando Alterações...' : 'Salvar e Enviar'}
               </button>
             </div>

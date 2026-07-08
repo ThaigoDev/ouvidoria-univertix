@@ -11,11 +11,11 @@ export default async function DenunciaDetalhePage({ params }: { params: Promise<
 
   if (!res.success || !res.denuncia) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 text-slate-900">
-        <AlertCircle className="w-12 h-12 text-red-500 mb-4" />
-        <h1 className="text-2xl font-bold mb-2">Denúncia não encontrada</h1>
-        <p className="text-slate-600 mb-6">O protocolo que você está procurando não existe ou foi removido.</p>
-        <Link href="/admin/dashboard" className="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition">
+      <div className="page-wrapper" style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <AlertCircle size={48} color="var(--red-500)" style={{ marginBottom: '16px' }} />
+        <h1 className="title-md">Denúncia não encontrada</h1>
+        <p className="text-muted" style={{ marginBottom: '24px' }}>O protocolo que você está procurando não existe ou foi removido.</p>
+        <Link href="/admin/dashboard" className="btn btn-primary">
           Voltar ao Painel
         </Link>
       </div>
@@ -23,16 +23,13 @@ export default async function DenunciaDetalhePage({ params }: { params: Promise<
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 md:p-8 text-slate-900 font-sans">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <Link 
-          href="/admin/dashboard" 
-          className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-blue-700 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Voltar ao Painel
+    <div className="page-wrapper" style={{ padding: '40px 24px' }}>
+      <div className="container animate-fade-in-up">
+        <Link href="/admin/dashboard" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: 'bold', color: 'var(--slate-500)', marginBottom: '24px' }}>
+          <ArrowLeft size={16} /> Voltar ao Painel
         </Link>
 
-        {/* Renderiza as colunas de dados */}
+        {/* Renderiza o Layout Interno */}
         <RespostaDenuncia denuncia={res.denuncia} />
       </div>
     </div>

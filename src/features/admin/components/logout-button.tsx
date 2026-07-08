@@ -17,12 +17,8 @@ export function LogoutButton() {
   };
 
   return (
-    <button
-      onClick={handleLogout}
-      disabled={loading}
-      className="flex items-center gap-1.5 text-xs font-bold text-blue-100 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition"
-    >
-      {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <LogOut className="w-3.5 h-3.5" />}
+    <button onClick={handleLogout} disabled={loading} className="btn btn-glass" style={{ padding: '8px 16px' }}>
+      {loading ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />}
       Sair
     </button>
   );

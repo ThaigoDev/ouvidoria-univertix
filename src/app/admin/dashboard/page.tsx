@@ -9,107 +9,95 @@ export default async function AdminDashboardPage() {
   const { metrics, denuncias } = await getAdminDashboardData();
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
-      <header className="bg-slate-900 text-white sticky top-0 z-50 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <div className="w-11 h-11 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center shadow-inner border border-blue-400/30">
-              <ShieldCheck className="w-6 h-6 text-white" />
+    <div className="page-wrapper">
+      <header className="admin-header">
+        <div className="admin-header-content">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <div style={{ width: '40px', height: '40px', background: 'var(--blue-600)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <ShieldCheck size={24} color="#fff" />
             </div>
             <div>
-              <h1 className="text-lg font-black leading-tight tracking-tight">Painel Administrativo</h1>
-              <span className="text-[11px] text-blue-300 font-bold uppercase tracking-widest">Ouvidoria Univértix</span>
+              <h1 className="title-md" style={{ margin: 0, lineHeight: 1 }}>Painel Administrativo</h1>
+              <span className="text-xs text-muted font-bold uppercase tracking-widest" style={{ color: 'var(--blue-100)' }}>Ouvidoria Univértix</span>
             </div>
           </div>
           <LogoutButton />
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 animate-fade-in-up">
+      <main className="container animate-fade-in-up" style={{ padding: '40px 24px' }}>
+        
         {/* CARDS DE MÉTRICAS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
-          <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-5 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
-            <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <FileText className="w-7 h-7" />
-            </div>
+        <div className="metrics-grid">
+          <div className="card metric-card">
+            <div className="metric-icon" style={{ background: 'var(--blue-50)', color: 'var(--blue-600)' }}><FileText size={28} /></div>
             <div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total</p>
-              <h2 className="text-3xl font-black text-slate-800">{metrics.total}</h2>
+              <p className="form-label">Total</p>
+              <h2 className="title-xl">{metrics.total}</h2>
             </div>
           </div>
-          <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-5 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
-            <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <Clock className="w-7 h-7" />
-            </div>
+          <div className="card metric-card">
+            <div className="metric-icon" style={{ background: 'var(--amber-50)', color: 'var(--amber-600)' }}><Clock size={28} /></div>
             <div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Em Análise</p>
-              <h2 className="text-3xl font-black text-slate-800">{metrics.emAnalise}</h2>
+              <p className="form-label">Em Análise</p>
+              <h2 className="title-xl">{metrics.emAnalise}</h2>
             </div>
           </div>
-          <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-5 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <CheckCircle2 className="w-7 h-7" />
-            </div>
+          <div className="card metric-card">
+            <div className="metric-icon" style={{ background: 'var(--emerald-50)', color: 'var(--emerald-600)' }}><CheckCircle2 size={28} /></div>
             <div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Concluídas</p>
-              <h2 className="text-3xl font-black text-slate-800">{metrics.concluidas}</h2>
+              <p className="form-label">Concluídas</p>
+              <h2 className="title-xl">{metrics.concluidas}</h2>
             </div>
           </div>
-          <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-5 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
-            <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <Archive className="w-7 h-7" />
-            </div>
+          <div className="card metric-card">
+            <div className="metric-icon" style={{ background: 'var(--slate-100)', color: 'var(--slate-600)' }}><Archive size={28} /></div>
             <div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Arquivadas</p>
-              <h2 className="text-3xl font-black text-slate-800">{metrics.arquivadas}</h2>
+              <p className="form-label">Arquivadas</p>
+              <h2 className="title-xl">{metrics.arquivadas}</h2>
             </div>
           </div>
         </div>
 
         {/* TABELA DE DENÚNCIAS */}
-        <div className="bg-white rounded-3xl shadow-lg border border-slate-100 overflow-hidden">
-          <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-            <h2 className="text-xl font-black text-slate-800 tracking-tight">Últimas Manifestações</h2>
+        <div className="card">
+          <div style={{ padding: '24px', borderBottom: '1px solid var(--slate-100)', background: 'var(--slate-50)' }}>
+            <h2 className="title-md">Últimas Manifestações</h2>
           </div>
           
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-600">
-              <thead className="bg-slate-50/50 text-slate-400 text-xs uppercase font-black tracking-wider border-b border-slate-100">
+          <div className="table-container">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <th className="px-8 py-5 whitespace-nowrap">Protocolo</th>
-                  <th className="px-8 py-5 whitespace-nowrap">Data</th>
-                  <th className="px-8 py-5 whitespace-nowrap">Tipo</th>
-                  <th className="px-8 py-5 whitespace-nowrap">Status</th>
-                  <th className="px-8 py-5 text-right whitespace-nowrap">Ação</th>
+                  <th>Protocolo</th>
+                  <th>Data</th>
+                  <th>Tipo</th>
+                  <th>Status</th>
+                  <th style={{ textAlign: 'right' }}>Ação</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {denuncias.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-8 py-16 text-center text-slate-500 font-medium">
-                      <div className="flex flex-col items-center justify-center gap-3">
-                        <FileText className="w-10 h-10 text-slate-300" />
-                        Nenhuma denúncia registrada ainda.
-                      </div>
+                    <td colSpan={5} style={{ textAlign: 'center', padding: '64px 24px' }}>
+                      <FileText size={40} style={{ color: 'var(--slate-300)', margin: '0 auto 16px' }} />
+                      <p className="text-muted font-bold">Nenhuma denúncia registrada ainda.</p>
                     </td>
                   </tr>
                 ) : (
                   denuncias.map((denuncia) => (
-                    <tr key={denuncia.id} className="hover:bg-blue-50/50 transition-colors duration-200 group">
-                      <td className="px-8 py-5 font-mono font-bold text-slate-900 whitespace-nowrap">{denuncia.protocolo}</td>
-                      <td className="px-8 py-5 font-medium whitespace-nowrap">{new Date(denuncia.criadoEm).toLocaleDateString('pt-BR')}</td>
-                      <td className="px-8 py-5 font-medium whitespace-nowrap">{denuncia.tipo}</td>
-                      <td className="px-8 py-5 whitespace-nowrap">
-                        <span className="px-3 py-1.5 rounded-lg text-xs font-black bg-white text-slate-700 border border-slate-200 shadow-sm">
+                    <tr key={denuncia.id}>
+                      <td className="font-mono font-bold">{denuncia.protocolo}</td>
+                      <td className="font-bold text-muted">{new Date(denuncia.criadoEm).toLocaleDateString('pt-BR')}</td>
+                      <td className="font-bold text-muted">{denuncia.tipo}</td>
+                      <td>
+                        <span className="badge badge-slate" style={{ background: '#fff' }}>
                           {denuncia.status.replace(/_/g, ' ')}
                         </span>
                       </td>
-                      <td className="px-8 py-5 text-right whitespace-nowrap">
-                        <Link 
-                          href={`/admin/dashboard/${denuncia.id}`}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-blue-700 bg-blue-100/50 rounded-xl hover:bg-blue-600 hover:text-white transition-all shadow-sm active:scale-95"
-                        >
-                          <Eye className="w-4 h-4" /> Analisar
+                      <td style={{ textAlign: 'right' }}>
+                        <Link href={`/admin/dashboard/${denuncia.id}`} className="btn btn-outline" style={{ padding: '8px 16px' }}>
+                          <Eye size={16} /> Analisar
                         </Link>
                       </td>
                     </tr>
